@@ -1,5 +1,5 @@
 import DishCard from '../component/DishCard'
-
+import { Link } from 'react-router-dom'
 const Home = ({ dishes, onAddToCart }) => {
   const popularDishes = dishes.filter((dish) => dish.popular)
 
@@ -9,7 +9,7 @@ const Home = ({ dishes, onAddToCart }) => {
         <div>
           <h1>Welcome to Western Canteen</h1>
           <p>Best Food With Affordable Price For Students!!</p>
-          <a href="menu" className="hero-btn">See the menu</a>
+          <Link to="/menu" className="hero-btn">See the menu</Link>
         </div>
         {popularDishes[0] && (
           <img src={popularDishes[0].image} alt={popularDishes[0].name} className="hero-img" />
