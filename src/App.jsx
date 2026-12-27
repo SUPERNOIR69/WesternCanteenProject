@@ -1,6 +1,9 @@
 
-import React, { useState } from 'react'
-import DishCard from './component/DishCard'
+import React, { useState, useEffect } from 'react'
+import Navbar from './component/Navbar'
+import Home from './pages/Home'
+import Menu from './pages/Menu'
+import Cart from './pages/Cart'
 import './App.css'
 
 import friedRice from './assets/friedrice.png'
@@ -22,6 +25,21 @@ const dishes = [
 const App = () => {
 
   const [cart, setCart] = useState([])
+
+  // Current page comes from the URL (#home, #menu, #cart),
+  // so refresh and the Back button keep working
+  const [hash, setHash] = useState(window.location.hash)
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setHash(window.location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const page = ['#menu', '#cart'].includes(hash) ? hash.slice(1) : 'home'
 
   // Add dish to cart
   const addToCart = (dish) => {
@@ -63,86 +81,25 @@ const App = () => {
   )
 
   return (
-    <div className="container">
+    <>
+      <Navbar page={page} totalItems={totalItems} />
 
-      <header className="header">
-        <h1>🍜 Western Canteen</h1>
-        <p>Best Food With Affordable Price For Students!!</p>
+      <main className="container">
+        {page === 'home' && <Home dishes={dishes} onAddToCart={addToCart} />}
 
-        <div className="cart-count">
-          🛒 My Cart ({totalItems})
-        </div>
-      </header>
+        {page === 'menu' && <Menu dishes={dishes} onAddToCart={addToCart} />}
 
-      <h2 className="section-title">Our Menu</h2>
-
-      <div className="menu">
-        {dishes.map((dish) => (
-          <DishCard
-            key={dish.id}
-            name={dish.name}
-            price={dish.price}
-            soldOut={dish.soldOut}
-            popular={dish.popular}
-            image={dish.image}
-            onAddToCart={() => addToCart(dish)}
+        {page === 'cart' && (
+          <Cart
+            cart={cart}
+            totalPrice={totalPrice}
+            onIncrease={addToCart}
+            onDecrease={decreaseQuantity}
+            onRemove={removeFromCart}
           />
-        ))}
-      </div>
-
-      {/* Shopping Cart */}
-      <div className="cart-section">
-
-        <h2>🛒 Your Shopping Cart</h2>
-
-        {cart.length === 0 ? (
-          <p className="empty-cart">Your cart is empty. Add some delicious food!</p>
-        ) : (
-          <>
-            {cart.map((item) => (
-              <div className="cart-item" key={item.id}>
-
-                <img src={item.image} alt={item.name} />
-
-                <div className="cart-info">
-                  <h3>{item.name}</h3>
-                  <p>{item.price.toLocaleString()} Riel</p>
-                </div>
-
-                <div className="quantity">
-                  <button onClick={() => decreaseQuantity(item.id)}>
-                    -
-                  </button>
-
-                  <span>{item.quantity}</span>
-
-                  <button onClick={() => addToCart(item)}>
-                    +
-                  </button>
-                </div>
-
-                <button
-                  className="remove-btn"
-                  onClick={() => removeFromCart(item.id)}
-                >
-                  Remove
-                </button>
-
-              </div>
-            ))}
-
-            <div className="cart-total">
-              <h3>Total: {totalPrice.toLocaleString()} Riel</h3>
-              <button className="checkout-btn">
-                Checkout
-              </button>
-            </div>
-          </>
         )}
-
-      </div>
-
-    </div>
+      </main>
+    </>
   )
 }
 
