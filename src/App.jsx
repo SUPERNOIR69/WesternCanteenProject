@@ -1,5 +1,6 @@
+import React, { useState } from 'react'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 
-import React, { useState, useEffect } from 'react'
 import Navbar from './component/Navbar'
 import Home from './pages/Home'
 import Menu from './pages/Menu'
@@ -22,24 +23,17 @@ const dishes = [
   { id: 6, name: "Iced Coffee", price: 4000, soldOut: false, popular: false, image: icedCoffee },
 ]
 
-const App = () => {
+const AppContent = () => {
 
   const [cart, setCart] = useState([])
 
-  // Current page comes from the URL (#home, #menu, #cart),
-  // so refresh and the Back button keep working
-  const [hash, setHash] = useState(window.location.hash)
+  const location = useLocation()
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setHash(window.location.hash)
-      window.scrollTo(0, 0)
-    }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
-  }, [])
-
-  const page = ['#menu', '#cart'].includes(hash) ? hash.slice(1) : 'home'
+  const page = location.pathname === '/menu'
+    ? 'menu'
+    : location.pathname === '/cart'
+    ? 'cart'
+    : 'home'
 
   // Add dish to cart
   const addToCart = (dish) => {
@@ -85,21 +79,40 @@ const App = () => {
       <Navbar page={page} totalItems={totalItems} />
 
       <main className="container">
-        {page === 'home' && <Home dishes={dishes} onAddToCart={addToCart} />}
-
-        {page === 'menu' && <Menu dishes={dishes} onAddToCart={addToCart} />}
-
-        {page === 'cart' && (
-          <Cart
-            cart={cart}
-            totalPrice={totalPrice}
-            onIncrease={addToCart}
-            onDecrease={decreaseQuantity}
-            onRemove={removeFromCart}
+        <Routes>
+          <Route
+            path="/"
+            element={<Home dishes={dishes} onAddToCart={addToCart} />}
           />
-        )}
+
+          <Route
+            path="/menu"
+            element={<Menu dishes={dishes} onAddToCart={addToCart} />}
+          />
+
+          <Route
+            path="/cart"
+            element={
+              <Cart
+                cart={cart}
+                totalPrice={totalPrice}
+                onIncrease={addToCart}
+                onDecrease={decreaseQuantity}
+                onRemove={removeFromCart}
+              />
+            }
+          />
+        </Routes>
       </main>
     </>
+  )
+}
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   )
 }
 

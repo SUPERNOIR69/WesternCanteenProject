@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const links = [
   { id: 'home', label: 'Home' },
   { id: 'menu', label: 'Menu' },
@@ -8,19 +10,19 @@ const Navbar = ({ page, totalItems }) => {
   return (
     <nav className="navbar">
       <div className="navbar-inner">
-        <a href="#home" className="brand">🍜 Western Canteen</a>
+        <Link to="/" className="brand">🍜 Western Canteen</Link>
 
         <div className="nav-links">
           {links.map((link) => (
-            <a
+            <Link
               key={link.id}
-              href={`#${link.id}`}
+              to={link.id === 'home' ? '/' : `/${link.id}`}
               className={page === link.id ? 'active' : ''}
               aria-current={page === link.id ? 'page' : undefined}
             >
               {link.label}
               {link.id === 'cart' && <span className="badge">{totalItems}</span>}
-            </a>
+            </Link>
           ))}
         </div>
       </div>
