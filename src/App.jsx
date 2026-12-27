@@ -66,7 +66,7 @@ const App = () => {
     <div className="container">
 
       <header className="header">
-        <h1>🍜 WU Restaurant</h1>
+        <h1>🍜 Western Canteen</h1>
         <p>Best Food With Affordable Price For Students!!</p>
 
         <div className="cart-count">
