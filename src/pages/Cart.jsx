@@ -5,7 +5,7 @@ const Cart = ({ cart, totalPrice, onIncrease, onDecrease, onRemove }) => {
       <h2>🛒 Your Shopping Cart</h2>
 
       {cart.length === 0 ? (
-        <p className="empty-cart">Your cart is empty. <a href="#menu">Add some delicious food!</a></p>
+        <p className="empty-cart">Your cart is empty. <a href="menu">Add some delicious food!</a></p>
       ) : (
         <>
           {cart.map((item) => (
